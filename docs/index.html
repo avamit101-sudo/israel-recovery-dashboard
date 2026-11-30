@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Israel: Post-War Economic Recovery Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  :root { --ink:#1b2430; --muted:#5d6b7a; --line:#e3e8ee; --bg:#f6f8fa; --card:#fff;
+          --blue:#1f5fa8; --orange:#d2691e; --green:#2e7d4f; --red:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  header { background:#0f2a4a; color:#fff; padding:22px 28px 18px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:#c9d6e6; font-size:14px; }
+  .meta { display:flex; gap:28px; flex-wrap:wrap; margin-top:12px; font-size:13px; color:#dfe8f3; }
+  .meta b { color:#fff; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }
+  .ok { background:#d8f0e0; color:#1d5e36; } .partial { background:#fff1cc; color:#7a5a00; } .failed { background:#f9d6d3; color:#8a1c14; }
+  main { max-width:1280px; margin:0 auto; padding:20px; }
+  .scorecard { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .kpi .lbl { font-size:12px; color:var(--muted); }
+  .kpi .val { font-size:22px; font-weight:650; margin:4px 0 2px; }
+  .kpi .cmp { font-size:12px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(560px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px 10px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .chartbox { position:relative; height:260px; }
+  .notes { font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45; border-top:1px solid var(--line); padding-top:6px; }
+  .notes b { color:var(--ink); font-weight:600; }
+  .err { color:var(--red); font-weight:600; }
+  footer { font-size:12px; color:var(--muted); padding:8px 28px 30px; max-width:1280px; margin:0 auto; }
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Israel: Is the economy recovering from the October 2023 war shock?</h1>
+  <p>Seven official indicators from the Bank of Israel and the Central Bureau of Statistics, sample from Jan 2019. The dashed line marks 7 Oct 2023.</p>
+  <div class="meta">
+    <div>Last successful data refresh: <b id="refresh">–</b> <span id="status"></span></div>
+    <div>Refresh schedule: <b>twice daily (05:17 and 16:17 UTC) via GitHub Actions</b></div>
+    <div>Latest observation dates are shown per chart (they differ by series).</div>
+  </div>
+</header>
+<main>
+  <section class="scorecard" id="scorecard"></section>
+  <section class="grid" id="grid"></section>
+</main>
+<footer>
+  Data: Bank of Israel statistics API (edge.boi.gov.il, SDMX), which republishes CBS national accounts, labour force survey and CPI data.
+  "Pre-war" comparison = 2023-Q3 for quarterly series, Sep 2023 for monthly series, 6 Oct 2023 for daily series.
+  Raw data and refresh log: <a href="data/data.json">data.json</a> · <a href="data/refresh_log.csv">refresh_log.csv</a>.
+</footer>
+
+<script>
+const WAR = "2023-10-07";
+const COLORS = { blue:"#1f5fa8", orange:"#d2691e", green:"#2e7d4f", gray:"#8a96a3" };
+
+function toDate(t){
+  if (/^\d{4}-Q[1-4]$/.test(t)) { const y=+t.slice(0,4), q=+t.slice(6); return new Date(Date.UTC(y,(q-1)*3+1,15)); }
+  if (/^\d{4}-\d{2}$/.test(t)) return new Date(t+"-15T00:00:00Z");
+  return new Date(t+"T00:00:00Z");
+}
+function preWar(s){
+  const cut = s.frequency.startsWith("Quarterly") ? "2023-Q3" : s.frequency.startsWith("Monthly") ? "2023-09" : "2023-10-06";
+  let v=null; for (const [t,x] of s.observations) { if (t<=cut) v=[t,x]; } return v;
+}
+const fmt = (x,d=2)=> x==null ? "–" : x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const warLine = { id:"warLine", afterDraw(c){
+  const x=c.scales.x; if(!x) return; const px=x.getPixelForValue(toDate(WAR).getTime());
+  if (px<x.left||px>x.right) return; const ctx=c.ctx; ctx.save(); ctx.setLineDash([5,4]);
+  ctx.strokeStyle="#b3261e"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px,c.chartArea.top); ctx.lineTo(px,c.chartArea.bottom); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle="#b3261e"; ctx.font="11px sans-serif"; ctx.fillText("7 Oct 2023",px+4,c.chartArea.top+11); ctx.restore(); } };
+const band = (lo,hi)=>({ id:"band", beforeDatasetsDraw(c){ const y=c.scales.y, a=c.chartArea, ctx=c.ctx;
+  ctx.save(); ctx.fillStyle="rgba(46,125,79,0.10)"; ctx.fillRect(a.left,y.getPixelForValue(hi),a.right-a.left,y.getPixelForValue(lo)-y.getPixelForValue(hi));
+  ctx.fillStyle="#2e7d4f"; ctx.font="11px sans-serif"; ctx.fillText("BoI target 1–3%",a.left+6,y.getPixelForValue(hi)+12); ctx.restore(); } });
+
+function baseOpts(yTitle){
+  return { responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:"index",intersect:false},
+    plugins:{ legend:{display:false} },
+    scales:{ x:{ type:"time", time:{ unit:"year" }, grid:{color:"#eef1f4"} },
+             y:{ title:{display:true,text:yTitle,font:{size:11}}, grid:{color:"#eef1f4"} } } };
+}
+function pts(s){ return s.observations.map(([t,v])=>({x:toDate(t),y:v})); }
+
+function notes(s, extra=""){
+  const st = s.status==="ok" ? "" : `<div class="err">Last refresh failed for this series (${s.status}); showing last good data.</div>`;
+  return `<div class="notes">${st}
+    <b>Units:</b> ${s.units} · <b>Frequency:</b> ${s.frequency} (${s.adjustment})<br>
+    <b>Source:</b> ${s.source} — series <code>${s.code}</code> · <b>Latest observation:</b> ${s.latest_date}<br>
+    <b>Transformation:</b> ${s.transformation}${extra}</div>`;
+}
+function card(id,title,html){ const d=document.createElement("div"); d.className="card";
+  d.innerHTML=`<h2>${title}</h2><div class="chartbox"><canvas id="${id}"></canvas></div>${html}`; document.getElementById("grid").appendChild(d); return document.getElementById(id); }
+
+fetch("data/data.json",{cache:"no-store"}).then(r=>r.json()).then(D=>{
+  const S = Object.fromEntries(D.series.map(s=>[s.id,s]));
+  const show = t => t ? t.replace("T"," ").replace("Z"," UTC") + "  (" + new Date(t).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) + " your time)" : "none yet";
+  document.getElementById("refresh").textContent = show(D.last_successful_refresh_utc);
+  const cls = D.refresh_status==="success"?"ok":D.refresh_status;
+  document.getElementById("status").innerHTML = `<span class="badge ${cls}">last run: ${D.refresh_status} · ${D.series_ok}/${D.series_total} series</span>` +
+    (D.refresh_status==="success" ? "" : ` <span style="font-size:12px">(attempted ${show(D.last_refresh_attempt_utc)})</span>`);
+
+  // Scorecard: latest vs pre-war
+  const kpis = [
+    ["gdp_level","Real GDP vs pre-war (=100)",1,""],["gdp_growth","GDP growth, latest qtr (ann.)",1,"%"],
+    ["unemployment","Unemployment rate",1,"%"],["cpi_yoy","CPI inflation (12m)",1,"%"],
+    ["policy_rate","BoI policy rate",2,"%"],["usd_ils","USD/ILS",3,""],["yield_10y","10Y gov. yield",2,"%"]];
+  document.getElementById("scorecard").innerHTML = kpis.map(([id,lbl,d,u])=>{
+    const s=S[id]; if(!s||!s.observations) return ""; const p=preWar(s);
+    return `<div class="kpi"><div class="lbl">${lbl}</div><div class="val">${fmt(s.latest_value,d)}${u}</div>
+      <div class="cmp">${s.latest_date} · pre-war ${p?fmt(p[1],d)+u:"–"} (${p?p[0]:""})</div></div>`; }).join("");
+
+  // 1. GDP level + growth
+  { const s=S.gdp_level, g=S.gdp_growth;
+    const o=baseOpts("Index, 2023-Q3 = 100"); o.plugins.legend={display:true,labels:{boxWidth:12,font:{size:11}}};
+    o.scales.y2={position:"right",title:{display:true,text:"% q/q annualized",font:{size:11}},grid:{drawOnChartArea:false}};
+    new Chart(card("c1","1. Real GDP: level vs. pre-war, and quarterly growth",
+      notes(s," Bars: "+g.title+" (series <code>"+g.code+"</code>, latest "+g.latest_date+"), annualized q/q %, right axis.")),
+      { data:{ datasets:[
+        {type:"line",label:"Real GDP index (2023-Q3=100)",data:pts(s),borderColor:COLORS.blue,backgroundColor:COLORS.blue,pointRadius:2,borderWidth:2,yAxisID:"y"},
+        {type:"bar",label:"Growth, % q/q annualized",data:pts(g),backgroundColor:"rgba(210,105,30,0.45)",yAxisID:"y2"}]},
+        options:o, plugins:[warLine] }); }
+
+  // 2. Unemployment
+  { const s=S.unemployment; new Chart(card("c2","2. Unemployment rate (15+, SA)",notes(s)),
+    { type:"line", data:{datasets:[{data:pts(s),borderColor:COLORS.blue,pointRadius:0,borderWidth:2}]}, options:baseOpts("% of labor force"), plugins:[warLine] }); }
+
+  // 3. CPI
+  { const s=S.cpi_yoy; new Chart(card("c3","3. CPI inflation vs. the Bank of Israel target",notes(s)),
+    { type:"line", data:{datasets:[{data:pts(s),borderColor:COLORS.orange,pointRadius:0,borderWidth:2}]}, options:baseOpts("% y/y"), plugins:[warLine,band(1,3)] }); }
+
+  // 4. Policy rate
+  { const s=S.policy_rate; new Chart(card("c4","4. Bank of Israel policy rate",notes(s)),
+    { type:"line", data:{datasets:[{data:pts(s),borderColor:COLORS.green,pointRadius:0,borderWidth:2,stepped:true}]}, options:baseOpts("% per year"), plugins:[warLine] }); }
+
+  // 5. USD/ILS
+  { const s=S.usd_ils; new Chart(card("c5","5. Shekel exchange rate (ILS per USD)",notes(s)),
+    { type:"line", data:{datasets:[{data:pts(s),borderColor:COLORS.blue,pointRadius:0,borderWidth:1.5}]}, options:baseOpts("ILS per 1 USD"), plugins:[warLine] }); }
+
+  // 6. 10y yield
+  { const s=S.yield_10y; new Chart(card("c6","6. 10-year government bond yield (risk / financing cost)",notes(s)),
+    { type:"line", data:{datasets:[{data:pts(s),borderColor:COLORS.orange,pointRadius:0,borderWidth:2}]}, options:baseOpts("% per year"), plugins:[warLine] }); }
+}).catch(e=>{ document.getElementById("grid").innerHTML='<p class="err">Could not load data/data.json: '+e+'</p>'; });
+</script>
+</body>
+</html>
