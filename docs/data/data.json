@@ -2,9 +2,9 @@
  "country": "Israel",
  "question": "Is Israel's economy recovering from the October 2023 war shock?",
  "last_successful_refresh_utc": "2026-12-24T12:26:27Z",
- "last_refresh_attempt_utc": "2026-12-24T12:26:27Z",
- "refresh_status": "success",
- "series_ok": 7,
+ "last_refresh_attempt_utc": "2026-12-24T21:18:24Z",
+ "refresh_status": "failed",
+ "series_ok": 0,
  "series_total": 7,
  "series": [
   {
@@ -151,7 +151,7 @@
    "latest_date": "2026-Q3",
    "latest_value": 110.994,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "gdp_growth",
@@ -296,7 +296,7 @@
    "latest_date": "2026-Q3",
    "latest_value": 7.3963652059,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "unemployment",
@@ -693,7 +693,7 @@
    "latest_date": "2026-10",
    "latest_value": 3.06074276122535,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "cpi_yoy",
@@ -1094,7 +1094,7 @@
    "latest_date": "2026-11",
    "latest_value": 1.3513513514,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "policy_rate",
@@ -12775,7 +12775,7 @@
    "latest_date": "2026-12-24",
    "latest_value": 3.25,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "usd_ils",
@@ -20620,7 +20620,7 @@
    "latest_date": "2026-12-23",
    "latest_value": 3.308,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   },
   {
    "id": "yield_10y",
@@ -21021,7 +21021,7 @@
    "latest_date": "2026-11",
    "latest_value": 4.2685143957,
    "last_success_utc": "2026-12-24T12:26:27Z",
-   "status": "ok"
+   "status": "error: <urlopen error timed out>"
   }
  ]
 }
