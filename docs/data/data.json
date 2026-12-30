@@ -1,10 +1,10 @@
 {
  "country": "Israel",
  "question": "Is Israel's economy recovering from the October 2023 war shock?",
- "last_successful_refresh_utc": "2026-12-29T22:13:19Z",
- "last_refresh_attempt_utc": "2026-12-30T12:49:29Z",
- "refresh_status": "partial",
- "series_ok": 6,
+ "last_successful_refresh_utc": "2026-12-30T22:04:55Z",
+ "last_refresh_attempt_utc": "2026-12-30T22:04:55Z",
+ "refresh_status": "success",
+ "series_ok": 7,
  "series_total": 7,
  "series": [
   {
@@ -150,7 +150,7 @@
    ],
    "latest_date": "2026-Q3",
    "latest_value": 110.994,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   },
   {
@@ -295,7 +295,7 @@
    ],
    "latest_date": "2026-Q3",
    "latest_value": 7.3963652059,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   },
   {
@@ -696,7 +696,7 @@
    ],
    "latest_date": "2026-11",
    "latest_value": 3.17488266737968,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   },
   {
@@ -1097,7 +1097,7 @@
    ],
    "latest_date": "2026-11",
    "latest_value": 1.3513513514,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   },
   {
@@ -12802,7 +12802,7 @@
    ],
    "latest_date": "2026-12-30",
    "latest_value": 3.25,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   },
   {
@@ -20651,16 +20651,20 @@
     [
      "2026-12-29",
      3.321
+    ],
+    [
+     "2026-12-30",
+     3.319
     ]
    ],
    "raw_latest": [
-    "2026-12-29",
-    3.321
+    "2026-12-30",
+    3.319
    ],
-   "latest_date": "2026-12-29",
-   "latest_value": 3.321,
-   "last_success_utc": "2026-12-29T22:13:19Z",
-   "status": "error: <urlopen error _ssl.c:994: The handshake operation timed out>"
+   "latest_date": "2026-12-30",
+   "latest_value": 3.319,
+   "last_success_utc": "2026-12-30T22:04:55Z",
+   "status": "ok"
   },
   {
    "id": "yield_10y",
@@ -21060,7 +21064,7 @@
    ],
    "latest_date": "2026-11",
    "latest_value": 4.2685143957,
-   "last_success_utc": "2026-12-30T12:49:29Z",
+   "last_success_utc": "2026-12-30T22:04:55Z",
    "status": "ok"
   }
  ]
