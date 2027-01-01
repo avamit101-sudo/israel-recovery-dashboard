@@ -1,8 +1,8 @@
 {
  "country": "Israel",
  "question": "Is Israel's economy recovering from the October 2023 war shock?",
- "last_successful_refresh_utc": "2027-01-01T13:39:05Z",
- "last_refresh_attempt_utc": "2027-01-01T13:39:05Z",
+ "last_successful_refresh_utc": "2027-01-01T22:15:07Z",
+ "last_refresh_attempt_utc": "2027-01-01T22:15:07Z",
  "refresh_status": "success",
  "series_ok": 7,
  "series_total": 7,
@@ -150,7 +150,7 @@
    ],
    "latest_date": "2026-Q3",
    "latest_value": 110.994,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -295,7 +295,7 @@
    ],
    "latest_date": "2026-Q3",
    "latest_value": 7.3963652059,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -696,7 +696,7 @@
    ],
    "latest_date": "2026-11",
    "latest_value": 3.17488266737968,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -1097,7 +1097,7 @@
    ],
    "latest_date": "2026-11",
    "latest_value": 1.3513513514,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -12810,7 +12810,7 @@
    ],
    "latest_date": "2027-01-01",
    "latest_value": 3.25,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -20675,7 +20675,7 @@
    ],
    "latest_date": "2026-12-31",
    "latest_value": 3.364,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   },
   {
@@ -21068,15 +21068,19 @@
     [
      "2026-11",
      4.2685143957
+    ],
+    [
+     "2026-12",
+     4.2130998331
     ]
    ],
    "raw_latest": [
-    "2026-11",
-    4.2685143957
+    "2026-12",
+    4.2130998331
    ],
-   "latest_date": "2026-11",
-   "latest_value": 4.2685143957,
-   "last_success_utc": "2027-01-01T13:39:05Z",
+   "latest_date": "2026-12",
+   "latest_value": 4.2130998331,
+   "last_success_utc": "2027-01-01T22:15:07Z",
    "status": "ok"
   }
  ]
